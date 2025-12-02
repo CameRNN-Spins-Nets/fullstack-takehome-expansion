@@ -16,7 +16,6 @@ struct User {
     updated_at: Option<DateTime<Utc>>,
 }
 
-
 #[derive(InputObject)]
 struct IntFilter {
     equals: Option<i32>,
@@ -48,6 +47,7 @@ struct PostFilters {
     id: Option<IntFilter>,
     user_id: Option<IntFilter>,
     title: Option<StringFilter>,
+    content: Option<StringFilter>,
 }
 
 #[derive(FromRow)]
@@ -57,6 +57,63 @@ struct Post {
     title: Option<String>,
     created_at: Option<DateTime<Utc>>,
     updated_at: Option<DateTime<Utc>>,
+    content: Option<String>,
+}
+
+#[derive(InputObject)]
+struct CreateUserInput {
+    name: String,
+    age: i32,
+    email: String,
+    phone: String,
+}
+
+#[derive(InputObject)]
+struct CreatePostInput {
+    user_id: i32,
+    title: String,
+    content: String,
+}
+
+#[derive(Default)]
+pub struct Mutation;
+
+#[Object]
+impl Mutation {
+    async fn create_user(&self, ctx: &Context<'_>, input: CreateUserInput) -> Result<User> {
+        let pool = ctx.data::<PgPool>()?;
+
+        let user = sqlx::query_as::<_, User>(
+            "INSERT INTO users (name, age, email, phone, created_at, updated_at)
+            VALUES ($1, $2, $3, $4, NOW(), NOW())
+            RETURNING *",
+        )
+        .bind(&input.name)
+        .bind(input.age)
+        .bind(&input.email)
+        .bind(&input.phone)
+        .fetch_one(pool)
+        .await?;
+
+        Ok(user)
+    }
+
+    async fn create_post(&self, ctx: &Context<'_>, input: CreatePostInput) -> Result<Post> {
+        let pool = ctx.data::<PgPool>()?;
+
+        let post = sqlx::query_as::<_, Post>(
+            "INSERT INTO posts (user_id, title, content, created_at, updated_at)
+            VALUES ($1, $2, $3, NOW(), NOW())
+            RETURNING *",
+        )
+        .bind(input.user_id)
+        .bind(&input.title)
+        .bind(&input.content)
+        .fetch_one(pool)
+        .await?;
+
+        Ok(post)
+    }
 }
 
 // This is your resolver for the User model
@@ -98,6 +155,16 @@ impl User {
             .await?;
         Ok(posts)
     }
+
+    async fn posts_count(&self, ctx: &Context<'_>) -> Result<i32> {
+        let pool = ctx.data::<PgPool>()?;
+        let (count,): (i64,) = sqlx::query_as("SELECT count(*) from posts where user_id = $1")
+            .bind(self.id)
+            .fetch_one(pool)
+            .await?;
+
+        Ok(count as i32)
+    }
 }
 // This is your resolver for the Post model
 #[Object]
@@ -120,6 +187,10 @@ impl Post {
 
     async fn updated_at(&self) -> &Option<DateTime<Utc>> {
         &self.updated_at
+    }
+
+    async fn content(&self) -> &Option<String> {
+        &self.content
     }
 
     async fn user(&self, ctx: &Context<'_>) -> Result<Option<User>> {

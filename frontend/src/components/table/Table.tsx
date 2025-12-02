@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useMemo } from 'react'
 import {
   createColumnHelper,
   flexRender,
@@ -6,45 +6,105 @@ import {
   useReactTable,
 } from '@tanstack/react-table'
 import { useQuery } from '@apollo/client/react'
-import { GetUsersDocument, type GetUsersQuery } from '../../__generated__/graphql'
+import { GetUsersDocument, GetUsersAndPostsDocument, type GetUsersQuery, type GetUsersAndPostsQuery } from '../../__generated__/graphql'
 import { useState } from 'react'
 
 import { TableFilters } from './TableFilters'
+import { GenericCell } from './cells/GenericCell'
+import { PostsCell } from './cells/PostsCell'
+import { LoadingSpinner } from '../LoadingSpinner'
 
-const columnHelper = createColumnHelper<GetUsersQuery['users'][0]>()
+import { AddPostModal } from '../modals/AddPostModal'
+import { AddUserModal } from '../modals/AddUserModal'
 
-const columns = [
+type UsersBase = GetUsersQuery['users'][0];
+
+const columnHelper = createColumnHelper<UsersBase>()
+
+const baseColumns = [
   columnHelper.accessor('id', {
     header: 'ID',
-    cell: info => info.getValue(),
+    cell: info => (<GenericCell value={info.getValue()} />),
   }),
   columnHelper.accessor('name', {
     header: 'Name',
-    cell: info => info.getValue(),
+    cell: info => (<GenericCell value={info.getValue()} />),
   }),
   columnHelper.accessor('age', {
     header: 'Age',
-    cell: info => info.getValue(),
+    cell: info => (<GenericCell value={info.getValue()} />),
   }),
   columnHelper.accessor('email', {
     header: 'Email',
-    cell: info => info.getValue(),
+    cell: info => (<GenericCell value={info.getValue()} />),
   }),
   columnHelper.accessor('phone', {
     header: 'Phone',
-    cell: info => info.getValue(),
+    cell: info => (<GenericCell value={info.getValue()} />),
   }),
 ]
 
-const TableContent = memo(() => {
+const TableContent = memo(({searchValue, onAddPost}: {searchValue: string, onAddPost: any}) => {
   const { data: usersData, loading, error } = useQuery(GetUsersDocument, {
     variables: {
       filters: {},
     },
   })
+
+  const { data: usersAndPostsData, loading: isUsersAndPostsLoading } = useQuery(GetUsersAndPostsDocument, {
+    variables: {
+      filters: {}
+    }
+  })
   
-  const data: GetUsersQuery['users'] = usersData?.users ?? []
-  
+  const rawData: GetUsersQuery['users'] = usersData?.users ?? []
+  const dataWithPosts: GetUsersAndPostsQuery['users'] = usersAndPostsData?.users ?? []
+
+  const data = useMemo(() => {
+    return rawData.filter(user => {
+      if (!searchValue) return true
+
+      const searchLower = searchValue.toLowerCase()
+      return (
+        user.name?.toLowerCase().includes(searchLower) ||
+        user.email?.toLowerCase().includes(searchLower) ||
+        user.phone?.toLowerCase().includes(searchLower) ||
+        user.id?.toString().includes(searchLower)
+      )
+    })
+  }, [rawData, searchValue]);
+
+  const columns = useMemo(() => {
+    return [
+      ...baseColumns,
+      columnHelper.display({
+        id: 'posts',
+        header: 'Posts',
+        cell: info => {
+          const baseUser = info.row.original;
+          const enriched = dataWithPosts.find(u => u.id === baseUser.id);
+          if (!enriched || isUsersAndPostsLoading) {
+            return (
+              <div className="group relative inline-flex items-center">
+                <span className="peer cursor-defualt">{baseUser.postsCount ?? 0}</span>
+                <LoadingSpinner />
+              </div>
+            )
+          }
+
+          const posts = enriched.posts ?? [];
+          return (
+            <PostsCell
+              posts={posts}
+              userId={baseUser.id}
+              userName={baseUser.name}
+              onAddPost={onAddPost} />
+          )
+        }
+      })
+    ]
+  }, [dataWithPosts, isUsersAndPostsLoading])
+
   const table = useReactTable({
     data,
     columns,
@@ -105,11 +165,44 @@ const TableContent = memo(() => {
 
 export const Table = () => {
   const [searchValue, setSearchValue] = useState('')
+  const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false)
+  const [isAddPostModalOpen, setIsAddPostModalOpen] = useState(false)
+  const [selectedUser, setSelectedUser] = useState({ id: null, name: '' })
+
+  const handleAddPost = (userId: any, userName: any) => {
+    setSelectedUser({ id: userId, name: userName })
+    setIsAddPostModalOpen(true)
+  }
+
+  const handleClosePostModal = () => {
+    setIsAddPostModalOpen(false)
+    setSelectedUser({ id: null, name: '' })
+  }
 
   return (
-    <div className="p-2">
-      <TableFilters searchValue={searchValue} setSearchValue={setSearchValue} />
-      <TableContent />
+    <div className="p-4">
+      <div className="flex justify-between items-center mb-4">
+        <TableFilters searchValue={searchValue} setSearchValue={setSearchValue} />
+        <button
+          onClick={() => setIsAddUserModalOpen(true)}
+          className="px-4 py-2 bg-green-300 text-white rounded hover:bg-green-500 transition-colors"
+        >
+          + Add User
+        </button>
+      </div>
+      <TableContent searchValue={searchValue} onAddPost={handleAddPost} />
+
+      <AddUserModal
+        isOpen={isAddUserModalOpen}
+        onClose={() => setIsAddUserModalOpen(false)}
+      />
+
+      <AddPostModal
+        isOpen={isAddPostModalOpen}
+        onClose={handleClosePostModal}
+        userId={selectedUser.id}
+        userName={selectedUser.name}
+      />
     </div>
   )
 }

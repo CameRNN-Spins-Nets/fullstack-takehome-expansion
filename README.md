@@ -54,7 +54,7 @@ Welcome to our fullstack take-home assignment! This project consists of a React 
    npm run dev          # Starts development server on port 5173
    ```
 
-   The frontend is configured to connect to the GraphQL backend at `http://localhost:8000/graphql`
+   The frontend is configured to send POST requests to the GraphQL backend at `http://localhost:8000/graphql`
 
 3. **Verify Setup**
    - Visit `http://localhost:8000/graphiql` to explore the GraphQL schema and test queries
@@ -224,6 +224,7 @@ query GetPosts($filters: PostFilters) {
 - **Database Schema Issues**: The `init.sql` script should run automatically on first startup. If you need to reset the database:
   ```bash
   docker-compose down -v  # Removes volumes
+  docker-compose build --no-cache # Rebuilds project without any cached data
   docker-compose up -d    # Recreates database with fresh schema
   ```
 - **GraphQL Schema Errors**: Run `npm run codegen` in the frontend after making backend changes

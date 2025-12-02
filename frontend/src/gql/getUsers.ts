@@ -8,6 +8,7 @@ export const GET_USERS = gql`
       age
       email
       phone
+      postsCount
     }
   }
 `

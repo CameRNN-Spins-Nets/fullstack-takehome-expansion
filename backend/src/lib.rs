@@ -22,7 +22,7 @@ pub fn filter_builder_derive(input: TokenStream) -> TokenStream {
         let field_type = &field.ty;
 
         let inner_type_str = quote!(#field_type).to_string();
-        
+
         if inner_type_str.contains("IntFilter") {
             quote! {
                 if let Some(ref filter) = self.#field_name {
@@ -61,8 +61,7 @@ pub fn filter_builder_derive(input: TokenStream) -> TokenStream {
                 }
             }
         } else {
-            quote! {
-            }
+            quote! {}
         }
     });
 
