@@ -1,3 +1,5 @@
+import React from 'react';
+
 type TableFiltersProps = {
     searchValue: string
     setSearchValue: (value: string) => void

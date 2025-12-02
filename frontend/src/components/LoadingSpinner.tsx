@@ -1,3 +1,5 @@
+import React from 'react';
+
 export function LoadingSpinner() {
     return (
         <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 opacity-0 peer-hover:opacity-100 pointer-events-none peer-hover:pointer-events-auto transition-opacity duration-200">

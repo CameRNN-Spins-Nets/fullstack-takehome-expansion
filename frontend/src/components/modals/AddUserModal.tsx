@@ -1,3 +1,4 @@
+import React from 'react';
 import { useMutation } from '@apollo/client/react'
 import { GetUsersDocument, CreateUserDocument } from '../../__generated__/graphql'
 import { useState } from 'react'
@@ -43,9 +44,10 @@ export const AddUserModal = ({ isOpen, onClose }: {isOpen: any, onClose: any}) =
         <h2 className="text-xl font-bold mb-4 text-gray-900">Add New User</h2>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Name</label>
+            <label htmlFor="name" className="block text-sm font-medium mb-1">Name</label>
             <input
               type="text"
+              id="name"
               required
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -53,9 +55,10 @@ export const AddUserModal = ({ isOpen, onClose }: {isOpen: any, onClose: any}) =
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Age</label>
+            <label htmlFor="age" className="block text-sm font-medium mb-1">Age</label>
             <input
               type="number"
+              id="age"
               required
               value={formData.age}
               onChange={(e) => setFormData({ ...formData, age: e.target.value })}
@@ -63,9 +66,10 @@ export const AddUserModal = ({ isOpen, onClose }: {isOpen: any, onClose: any}) =
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Email</label>
+            <label htmlFor="email" className="block text-sm font-medium mb-1">Email</label>
             <input
               type="email"
+              id="email"
               required
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -73,9 +77,10 @@ export const AddUserModal = ({ isOpen, onClose }: {isOpen: any, onClose: any}) =
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Phone</label>
+            <label htmlFor="phone" className="block text-sm font-medium mb-1">Phone</label>
             <input
               type="tel"
+              id="phone"
               required
               value={formData.phone}
               onChange={(e) => setFormData({ ...formData, phone: e.target.value })}

@@ -1,3 +1,4 @@
+import React from 'react';
 import { useMutation } from '@apollo/client/react'
 import { GetUsersAndPostsDocument, CreatePostDocument } from '../../__generated__/graphql'
 import { useState } from 'react'
@@ -8,7 +9,9 @@ export const AddPostModal = ({ isOpen, onClose, userId, userName }: { isOpen: an
     content: '',
   })
 
-  const [createPost, { loading, error }] = useMutation(CreatePostDocument, {
+  const mockedUseMutation = useMutation as unknown as jest.Mock;
+
+  const [createPost, { loading, error }] = mockedUseMutation(CreatePostDocument, {
     refetchQueries: [{ query: GetUsersAndPostsDocument, variables: { filters: {} } }],
     onCompleted: () => {
       onClose()
@@ -40,9 +43,10 @@ export const AddPostModal = ({ isOpen, onClose, userId, userName }: { isOpen: an
         <h2 className="text-xl font-bold mb-4 text-gray-900">Add Post for {userName}</h2>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Title</label>
+            <label htmlFor="title" className="block text-sm font-medium mb-1">Title</label>
             <input
               type="text"
+              id="title"
               required
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
@@ -50,9 +54,10 @@ export const AddPostModal = ({ isOpen, onClose, userId, userName }: { isOpen: an
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Content</label>
+            <label htmlFor="content" className="block text-sm font-medium mb-1">Content</label>
             <textarea
               required
+              id="content"
               value={formData.content}
               onChange={(e) => setFormData({ ...formData, content: e.target.value })}
               className="w-full px-3 py-2 border rounded h-32 focus:outline-none focus:ring-2 focus:ring-blue-500"
