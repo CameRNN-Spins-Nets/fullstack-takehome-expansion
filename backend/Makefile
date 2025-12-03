@@ -7,7 +7,6 @@ help:
 	@echo "Available targets:"
 	@echo "  run               Run backend locally with cargo"
 	@echo "  build             Build backend release binary"
-	@echo "  test              Run backend tests"
 	@echo "  show-schema       Print GraphQL SDL to verify schema (requires schema.sdl() log)"
 	@echo "  db-reset          Reset Postgres via docker-compose (drops volumes)"
 	@echo "  db-up             Start Postgres via docker-compose"
@@ -20,10 +19,6 @@ run:
 .PHONY: build
 build:
 	cargo build --release
-
-.PHONY: test
-test:
-	cargo test
 
 .PHONY: show-schema
 show-schema:
